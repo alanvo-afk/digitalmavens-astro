@@ -1,0 +1,314 @@
+---
+import OptimizedImage from './OptimizedImage.astro';
+import { CtaLink } from './mantine/CtaLink';
+import { ReviewCarousel } from './mantine/ReviewCarousel';
+import { ServiceFaq } from './mantine/ServiceFaq';
+import { ServiceTabs } from './mantine/ServiceTabs';
+import { renderImageTag, toCarouselImage } from '../lib/images';
+import {
+  parseServicePage,
+  renderInline,
+  type ServiceBlock,
+  type ServiceSection,
+} from '../lib/service-page';
+
+interface Props {
+  title: string;
+  heading?: string;
+  body: string;
+}
+
+const { title, heading, body } = Astro.props;
+const page = parseServicePage(body, { title, heading });
+
+function blockHtml(block: ServiceBlock): string {
+  if (block.type === 'paragraph') return `<p>${renderInline(block.text)}</p>`;
+  if (block.type === 'list') {
+    return `<ul>${block.items.map((item) => `<li>${renderInline(item)}</li>`).join('')}</ul>`;
+  }
+  const image = renderImageTag(block.image.src, block.image.alt);
+  return block.image.href
+    ? `<a href="${block.image.href}">${image}</a>`
+    : image;
+}
+---
+
+<section class="service-hero section-navy">
+  <div class="wrap grid items-center gap-10 py-16 lg:grid-cols-2">
+    <div>
+      <p class="eyebrow">{page.eyebrow}</p>
+      <h1 class="display mt-3 text-4xl md:text-5xl">{page.heading}</h1>
+      <div class="mt-6 space-y-4 text-muted">
+        {page.paragraphs.map((paragraph) => (
+          <p set:html={renderInline(paragraph)} />
+        ))}
+      </div>
+      {page.button && (
+        <p class="mt-8">
+          <CtaLink href={page.button.href}>{page.button.label}</CtaLink>
+        </p>
+      )}
+    </div>
+    {page.image && (
+      <OptimizedImage
+        src={page.image.src}
+        alt={page.image.alt}
+        class="mx-auto h-auto w-full max-w-xl"
+        loading="eager"
+        fetchpriority="high"
+      />
+    )}
+  </div>
+  {page.logos.length > 0 && (
+    <div class="wrap pb-14">
+      <ul class="logo-row">
+        {page.logos.map((logo) => (
+          <li class="logo-tile">
+            <OptimizedImage src={logo.src} alt={logo.alt} loading="eager" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</section>
+
+{page.sections.map((section) => {
+  if (section.type === 'logos') {
+    return (
+      <section
+        class={section.tone === 'navy' ? 'section-navy' : 'section-deep'}
+      >
+        <div class="wrap py-12 text-center">
+          {section.label && <p class="eyebrow">{section.label}</p>}
+          <ul class="logo-row mt-8">
+            {section.images.map((logo) => (
+              <li class="logo-tile">
+                <OptimizedImage src={logo.src} alt={logo.alt} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    );
+  }
+
+  if (section.type === 'cards') {
+    const detailed = section.cards.some((card) => card.body);
+    return (
+      <section
+        class={section.tone === 'navy' ? 'section-navy' : 'section-deep'}
+      >
+        <div class="wrap py-16">
+          {section.eyebrow && (
+            <p class="text-center eyebrow">{section.eyebrow}</p>
+          )}
+          {section.title && (
+            <h2 class="display mt-3 text-center text-4xl">{section.title}</h2>
+          )}
+          <ul
+            class:list={[
+              'mt-12 grid gap-8',
+              detailed ? 'md:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3',
+            ]}
+          >
+            {section.cards.map((card) => (
+              <li class={detailed ? 'flex gap-4' : 'text-center'}>
+                {card.icon && !/dot\.png/i.test(card.icon.src) ? (
+                  <OptimizedImage
+                    src={card.icon.src}
+                    alt=""
+                    class={
+                      detailed
+                        ? 'mt-1 h-8 w-8 object-contain'
+                        : 'mx-auto h-16 w-16 object-contain'
+                    }
+                  />
+                ) : (
+                  detailed && (
+                    <span class="mt-2 h-3 w-3 shrink-0 rounded-full bg-accent" />
+                  )
+                )}
+                <div>
+                  <h3
+                    class="font-black text-white"
+                    set:html={renderInline(card.title)}
+                  />
+                  {card.body && (
+                    <p
+                      class="mt-2 text-muted"
+                      set:html={renderInline(card.body)}
+                    />
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    );
+  }
+
+  if (section.type === 'stats') {
+    return (
+      <section class="section-deep">
+        <ul class="wrap grid gap-8 py-12 text-center sm:grid-cols-2 lg:grid-cols-4">
+          {section.items.map((item) => (
+            <li>
+              <p class="display text-4xl">{item.value}</p>
+              <p class="mt-2 text-muted">{item.label}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+
+  if (section.type === 'tabs') {
+    return (
+      <section class="section-deep">
+        <div class="wrap py-16">
+          <ServiceTabs
+            client:load
+            title={section.title}
+            tabs={section.tabs.map((tab) => ({
+              label: tab.label,
+              html: tab.blocks.map(blockHtml).join(''),
+            }))}
+          />
+        </div>
+      </section>
+    );
+  }
+
+  if (section.type === 'showcase') {
+    return (
+      <section class="section-deep">
+        <div class="wrap grid items-center gap-10 py-16 lg:grid-cols-2">
+          {section.image && (
+            <a href={section.href ?? section.image.href ?? '/work/'}>
+              <OptimizedImage
+                src={section.image.src}
+                alt={section.image.alt}
+                class="h-auto w-full rounded-xl"
+              />
+            </a>
+          )}
+          <div>
+            {section.eyebrow && <p class="eyebrow">{section.eyebrow}</p>}
+            <h2 class="display mt-2 text-4xl">{section.title}</h2>
+            {section.heading && (
+              <h3 class="mt-6 text-2xl font-black">
+                <a
+                  href={section.href ?? '/work/'}
+                  class="text-white no-underline"
+                >
+                  {section.heading}
+                </a>
+              </h3>
+            )}
+            {section.body && (
+              <p
+                class="mt-4 text-muted"
+                set:html={renderInline(section.body)}
+              />
+            )}
+            {section.cta && (
+              <p class="mt-6">
+                <CtaLink href={section.cta.href}>{section.cta.label}</CtaLink>
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (section.type === 'reviews') {
+    return (
+      <section class="section-navy">
+        <div class="wrap py-16">
+          {section.eyebrow && (
+            <p class="text-center eyebrow">{section.eyebrow}</p>
+          )}
+          {section.title && (
+            <h2 class="display mt-3 text-center text-4xl">{section.title}</h2>
+          )}
+          <div class="mt-10">
+            <ReviewCarousel
+              client:visible
+              items={section.items.map((item) => ({
+                name: item.name,
+                quote: item.quote,
+                rating: item.rating,
+                logo: item.logo
+                  ? toCarouselImage(item.logo.src, item.logo.alt)
+                  : undefined,
+                star: toCarouselImage(
+                  '/wp-content/uploads/2026/06/star.png',
+                  '',
+                ),
+              }))}
+            />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (section.type === 'faq') {
+    return (
+      <section class="section-deep">
+        <div class="wrap max-w-4xl py-16">
+          {section.eyebrow && <p class="eyebrow">{section.eyebrow}</p>}
+          {section.title && (
+            <h2 class="display mt-2 text-4xl">{section.title}</h2>
+          )}
+          <div class="mt-8">
+            <ServiceFaq
+              client:load
+              items={section.items.map((item) => ({
+                question: item.question,
+                html: item.blocks.map(blockHtml).join(''),
+              }))}
+            />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (section.type === 'cta') {
+    return (
+      <section class="section-deep">
+        <div class="wrap py-16 text-center">
+          <h2 class="display text-4xl">{section.title}</h2>
+          {section.body && (
+            <p class="mx-auto mt-4 max-w-2xl text-muted">{section.body}</p>
+          )}
+          {section.button && (
+            <p class="mt-8">
+              <CtaLink href={section.button.href} variant="outline">
+                {section.button.label}
+              </CtaLink>
+            </p>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  const copy = section as Extract<ServiceSection, { type: 'copy' }>;
+  if (!copy.title && !copy.eyebrow && copy.blocks.length === 0) return null;
+  return (
+    <section class={copy.tone === 'navy' ? 'section-navy' : 'section-deep'}>
+      <div class="service-copy wrap py-16">
+        {copy.eyebrow && <p class="eyebrow">{copy.eyebrow}</p>}
+        {copy.title && <h2 class="display mt-2 text-4xl">{copy.title}</h2>}
+        <div
+          class="service-panel mt-6"
+          set:html={copy.blocks.map(blockHtml).join('')}
+        />
+      </div>
+    </section>
+  );
+})}

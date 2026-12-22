@@ -1,0 +1,13 @@
+---
+description: Reuse Digital Mavens Astro components and keep templates consistent
+globs: src/components/**/*.astro,src/layouts/**/*.astro,src/pages/**/*.astro
+alwaysApply: false
+---
+
+# Components
+
+- Reuse `Header`, `Footer`, `Seo`, `ContactForm`, and `ConsentBanner` before adding new markup
+- Keep design tokens in `src/styles/global.css`
+- Document props on shared components
+- One H1 per page
+- Interactive controls need accessible names and visible focus

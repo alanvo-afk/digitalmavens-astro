@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CtaLink } from '../../components/mantine/CtaLink';
+import { reviewPath } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const reviews = await getCollection('reviews', ({ data }) => !data.draft);
+  return reviews.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  path={reviewPath(entry.id)}
+  noindex={entry.data.noindex}
+  canonical={entry.data.canonical}
+  review={{ client: entry.data.client, rating: entry.data.rating }}
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: entry.data.client, path: reviewPath(entry.id) },
+  ]}
+>
+  <section class="section-navy py-16 text-center">
+    <div class="wrap max-w-4xl">
+      <p class="eyebrow">{entry.data.client}</p>
+      <h1 class="display mt-3 text-4xl md:text-5xl">
+        {entry.data.heading ?? entry.data.title}
+      </h1>
+      {entry.data.rating && (
+        <p class="mt-3 text-muted">
+          <span class="sr-only">Rating </span>
+          {entry.data.rating} / 5
+        </p>
+      )}
+    </div>
+  </section>
+  <article class="section-deep py-12">
+    <div class="prose wrap max-w-4xl text-muted">
+      <Content />
+    </div>
+    <p class="wrap mt-10 text-center">
+      <CtaLink href="/work/">View our work</CtaLink>
+    </p>
+  </article>
+</BaseLayout>

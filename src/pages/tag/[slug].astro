@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+import { titleCase } from '../../lib/content';
+import { withTrailingSlash } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const tags = new Set(posts.flatMap((post) => post.data.tags));
+
+  return [...tags].map((tag) => ({
+    params: { slug: tag },
+    props: {
+      tag,
+      posts: posts
+        .filter((post) => post.data.tags.includes(tag))
+        .sort(
+          (a, b) =>
+            (b.data.updatedDate ?? b.data.pubDate).valueOf() -
+            (a.data.updatedDate ?? a.data.pubDate).valueOf(),
+        ),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`${titleCase(tag)} articles`}
+  description={`Digital Mavens articles tagged ${titleCase(tag)}.`}
+  path={withTrailingSlash(`/tag/${tag}`)}
+  schemaType="CollectionPage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog/' },
+    { name: titleCase(tag), path: withTrailingSlash(`/tag/${tag}`) },
+  ]}
+>
+  <section class="section-navy py-16 text-center">
+    <div class="wrap">
+      <p class="eyebrow">Blog</p>
+      <h1 class="display mt-3 text-4xl md:text-5xl">{titleCase(tag)}</h1>
+    </div>
+  </section>
+  <section class="section-deep py-12">
+    <div class="wrap">
+      <ArticleGrid posts={posts} />
+    </div>
+  </section>
+</BaseLayout>

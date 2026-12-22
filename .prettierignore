@@ -1,0 +1,13 @@
+dist
+.astro
+.cloudflare
+node_modules
+pnpm-lock.yaml
+playwright-report
+test-results
+coverage
+docs
+*.mdoc
+*.code-workspace
+.cloudflare
+.husky/_

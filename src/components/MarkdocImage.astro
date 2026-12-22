@@ -1,0 +1,13 @@
+---
+import OptimizedImage from './OptimizedImage.astro';
+
+interface Props {
+  src: string;
+  alt?: string;
+  title?: string;
+}
+
+const { src, alt = '', title } = Astro.props;
+---
+
+<OptimizedImage src={src} alt={alt} title={title} loading="eager" />

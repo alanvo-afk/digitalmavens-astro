@@ -1,0 +1,59 @@
+---
+---
+
+<div
+  id="consent-banner"
+  class="fixed inset-x-0 bottom-0 z-40 hidden border-t border-line bg-brand p-4 shadow-lg"
+  role="dialog"
+  aria-labelledby="consent-title"
+  aria-describedby="consent-copy"
+>
+  <div class="wrap flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div>
+      <h2 id="consent-title" class="text-base font-black">
+        Cookies and analytics
+      </h2>
+      <p id="consent-copy" class="text-sm text-muted">
+        We use Google Tag Manager, GA4, Clarity, LinkedIn Insight, and Google
+        Ads only after you consent. See the <a href="/legal/">privacy policy</a>
+        .
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <button
+        type="button"
+        id="consent-decline"
+        class="btn border border-white px-3 py-1.5 text-sm text-white"
+      >
+        Decline
+      </button>
+      <button
+        type="button"
+        id="consent-accept"
+        class="btn btn-white px-3 py-1.5 text-sm"
+      >
+        Accept
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const storageKey = 'dm-consent';
+  const banner = document.getElementById('consent-banner');
+  const stored = localStorage.getItem(storageKey);
+
+  if (!stored) {
+    banner?.classList.remove('hidden');
+  }
+
+  document.getElementById('consent-accept')?.addEventListener('click', () => {
+    localStorage.setItem(storageKey, 'accepted');
+    banner?.classList.add('hidden');
+  });
+
+  document.getElementById('consent-decline')?.addEventListener('click', () => {
+    localStorage.setItem(storageKey, 'declined');
+    banner?.classList.add('hidden');
+  });
+</script>

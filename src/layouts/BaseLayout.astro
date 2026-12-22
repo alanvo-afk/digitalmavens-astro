@@ -1,0 +1,197 @@
+---
+import '@mantine/core/styles.css';
+import '@mantine/carousel/styles.css';
+import '../styles/global.css';
+import Seo from '../components/Seo.astro';
+import Footer from '../components/Footer.astro';
+import { SiteChrome } from '../components/mantine/SiteChrome';
+import { preferredImageSrc } from '../lib/images';
+import { serviceNav, site } from '../lib/site';
+import {
+  articleNode,
+  breadcrumbNode,
+  faqNode,
+  reviewNode,
+  schemaGraph,
+  serviceNode,
+  webPageNode,
+  type Crumb,
+  type FaqItem,
+} from '../lib/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  canonical?: string;
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  image?: string;
+  preloadImage?: string;
+  breadcrumbs?: Crumb[];
+  schemaType?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage';
+  article?: {
+    author?: string;
+  };
+  serviceName?: string;
+  faqs?: FaqItem[];
+  review?: {
+    client: string;
+    rating?: number;
+  };
+}
+
+const {
+  title,
+  description,
+  path,
+  type,
+  noindex,
+  canonical,
+  publishedTime,
+  modifiedTime,
+  image,
+  preloadImage,
+  breadcrumbs = [{ name: 'Home', path: '/' }],
+  schemaType = 'WebPage',
+  article,
+  serviceName,
+  faqs,
+  review,
+} = Astro.props;
+
+const pageTitle =
+  title === site.name || title.includes(site.name)
+    ? title
+    : `${title} | ${site.name}`;
+
+const crumbs =
+  breadcrumbs.at(-1)?.path === path
+    ? breadcrumbs
+    : [...breadcrumbs, { name: title, path }];
+
+const graphNodes: Record<string, unknown>[] = [
+  webPageNode({
+    path,
+    title: pageTitle,
+    description,
+    type: schemaType,
+  }),
+  breadcrumbNode(path === '/' ? [{ name: 'Home', path: '/' }] : crumbs),
+];
+
+if (type === 'article') {
+  graphNodes.push(
+    articleNode({
+      path,
+      title,
+      description,
+      image,
+      datePublished: publishedTime,
+      dateModified: modifiedTime,
+      author: article?.author,
+    }),
+  );
+}
+
+if (serviceName) {
+  graphNodes.push(
+    serviceNode({
+      path,
+      title: serviceName,
+      description,
+    }),
+  );
+}
+
+if (faqs?.length) {
+  graphNodes.push(faqNode(faqs));
+}
+
+if (review) {
+  graphNodes.push(
+    reviewNode({
+      path,
+      client: review.client,
+      description,
+      rating: review.rating,
+    }),
+  );
+}
+
+const jsonLd = JSON.stringify(schemaGraph(graphNodes));
+const preloadHref = preloadImage ? preferredImageSrc(preloadImage) : undefined;
+---
+
+<!doctype html>
+<html lang={site.language} data-mantine-color-scheme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/wp-content/uploads/2024/11/DM-Icon-min.png"
+    />
+    <link
+      rel="preload"
+      href="/fonts/Satoshi-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/Satoshi-Bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/Satoshi-Black.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {preloadHref && (
+      <link rel="preload" href={preloadHref} as="image" fetchpriority="high" />
+    )}
+    <Seo
+      title={title}
+      description={description}
+      path={path}
+      type={type}
+      noindex={noindex}
+      canonical={canonical}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+      image={image}
+    />
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <SiteChrome
+      client:load
+      logoSrc={preferredImageSrc(
+        '/wp-content/uploads/2021/02/Digital-Maven-Header-White-Logo.png',
+      )}
+      mavensLogoSrc={preferredImageSrc(
+        '/wp-content/uploads/2026/03/Mavens-AI.png',
+      )}
+      mavensAi={site.mavensAi}
+      linkedin={site.linkedin}
+      chatCtaPath={site.chatCtaPath}
+      serviceNav={serviceNav}
+    />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

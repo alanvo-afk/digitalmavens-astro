@@ -1,0 +1,15 @@
+---
+description: Content collection and Keystatic editing rules
+globs: src/content/**/*,src/content.config.ts,keystatic.config.ts
+alwaysApply: false
+---
+
+# Content
+
+- Keep Zod schemas in `src/content.config.ts` aligned with `keystatic.config.ts`
+- Posts publish at `/{slug}/`
+- Case studies publish at `/project/{slug}/`
+- Reviews publish at `/review/{slug}/`
+- Use Australian English
+- Do not invent migrated WordPress copy; use placeholders until migration
+- Draft entries must set `draft: true`

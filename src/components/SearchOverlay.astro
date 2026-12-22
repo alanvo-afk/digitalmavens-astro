@@ -1,0 +1,94 @@
+---
+---
+
+<div
+  id="search-overlay"
+  class="fixed inset-0 z-[60] hidden bg-deep/95 p-6"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="search-title"
+>
+  <div class="wrap">
+    <div class="flex items-center justify-between gap-4">
+      <h2 id="search-title" class="text-2xl font-black">
+        Search
+      </h2>
+      <button
+        type="button"
+        id="search-close"
+        class="text-white"
+        aria-label="Close search"
+      >
+        Close
+      </button>
+    </div>
+    <label class="mt-6 block text-sm font-bold" for="site-search">
+      Search the site
+    </label>
+    <input
+      id="site-search"
+      type="search"
+      class="mt-2 w-full rounded-md border-2 border-accent bg-white px-4 py-3 text-brand"
+      placeholder="Search here..."
+    />
+    <ul id="search-results" class="mt-6 grid gap-3"></ul>
+  </div>
+</div>
+
+<script>
+  type SearchItem = { title: string; href: string; description: string };
+
+  const overlay = document.getElementById('search-overlay');
+  const input = document.querySelector<HTMLInputElement>('#site-search');
+  const results = document.getElementById('search-results');
+  let items: SearchItem[] = [];
+
+  async function loadIndex() {
+    if (items.length) return;
+    const response = await fetch('/search-index.json');
+    items = (await response.json()) as SearchItem[];
+  }
+
+  function render(query: string) {
+    if (!results) return;
+    const q = query.trim().toLowerCase();
+    const matches = q
+      ? items.filter((item) =>
+          `${item.title} ${item.description}`.toLowerCase().includes(q),
+        )
+      : [];
+    results.innerHTML = matches
+      .slice(0, 12)
+      .map(
+        (item) =>
+          `<li><a class="text-lg font-bold text-white no-underline" href="${item.href}">${item.title}</a><p class="text-sm text-muted">${item.description}</p></li>`,
+      )
+      .join('');
+  }
+
+  async function openSearch() {
+    overlay?.classList.remove('hidden');
+    await loadIndex();
+    input?.focus();
+  }
+
+  function closeSearch() {
+    overlay?.classList.add('hidden');
+  }
+
+  document.querySelectorAll('.search-open').forEach((button) => {
+    button.addEventListener('click', () => {
+      void openSearch();
+    });
+  });
+  document
+    .getElementById('search-close')
+    ?.addEventListener('click', closeSearch);
+  overlay?.addEventListener('click', (event) => {
+    if (event.target === overlay) closeSearch();
+  });
+  input?.addEventListener('input', () => render(input.value));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeSearch();
+  });
+</script>

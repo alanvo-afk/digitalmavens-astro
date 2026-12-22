@@ -1,0 +1,69 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import OptimizedImage from '../components/OptimizedImage.astro';
+
+const page = await getEntry('pages', 'contact-us');
+if (!page) {
+  throw new Error('Missing pages/contact-us content entry.');
+}
+---
+
+<BaseLayout
+  title={page.data.title}
+  description={page.data.description}
+  path="/contact-us/"
+  canonical={page.data.canonical}
+  schemaType="ContactPage"
+  image="/wp-content/uploads/2024/12/Kingston_2024_Headhsot_v1.png"
+  preloadImage="/wp-content/uploads/2024/12/Kingston_2024_Headhsot_v1.png"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Contact Us', path: '/contact-us/' },
+  ]}
+>
+  <section class="section-navy py-16 text-center">
+    <div class="wrap">
+      <p class="eyebrow">Contact Us</p>
+      <h1 class="display mt-3 text-4xl md:text-5xl">We're Here to Help</h1>
+    </div>
+  </section>
+
+  <section class="section-deep py-16">
+    <div class="wrap grid items-center gap-10 lg:grid-cols-[280px_1fr]">
+      <OptimizedImage
+        src="/wp-content/uploads/2024/12/Kingston_2024_Headhsot_v1.png"
+        alt="Kingston Lee-Young"
+        width={280}
+        height={280}
+        class="mx-auto h-64 w-64 rounded-full border-4 border-accent object-cover"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div>
+        <p class="eyebrow">Our Chief</p>
+        <h2 class="display mt-2 text-4xl">Kingston Lee-Young</h2>
+        <p class="mt-5 text-muted">
+          Kingston brings 29 years of diverse experience on both the client-side
+          and agency-side across the ANZ, Asia Pacific, and South Pacific
+          regions. With expertise spanning B2B and B2C businesses, Kingston
+          specialises in helping organisations digitally transform and thrive in
+          a fast-evolving, technology-driven landscape.
+        </p>
+        <p class="mt-4 text-muted">
+          Kingston’s deep understanding of ecommerce, digital strategy, and AI,
+          ensures clients receive tailored solutions that align with business
+          objectives, meet the needs and desires of target audiences, and
+          integrate seamlessly with technical requirements.
+        </p>
+        <p class="mt-4 text-muted">
+          Get in touch with Kingston by sending a message using the form below.
+        </p>
+      </div>
+    </div>
+    <div class="wrap mt-12 max-w-3xl">
+      <ContactForm />
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,107 @@
+name: Main deploy
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: main-deploy
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.5.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm check
+      - run: pnpm test
+      - run: pnpm test:redirects
+      - run: pnpm build
+      - uses: actions/upload-artifact@v5
+        with:
+          name: node-build
+          path: dist
+
+  staging:
+    needs: rebuild
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.5.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Deploy staging to xCloud
+        env:
+          XCLOUD_API_TOKEN: ${{ secrets.XCLOUD_API_TOKEN }}
+          XCLOUD_SITE_UUID: ${{ secrets.XCLOUD_SITE_UUID }}
+        run: node scripts/xcloud-deploy.mjs
+      - name: Staging smoke tests
+        env:
+          STAGING_URL: ${{ vars.STAGING_URL }}
+        run: |
+          if [ -z "$STAGING_URL" ]; then
+            echo "STAGING_URL is not set. Smoke tests deferred."
+            exit 0
+          fi
+          for path in / /blog/ /contact-us/ /keystatic; do
+            curl --fail --silent --show-error --location "$STAGING_URL$path" > /dev/null
+          done
+      - name: Notify Slack
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "Slack webhook placeholder: channel is not named yet."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST -H 'Content-type: application/json' \
+            --data '{"text":"Digital Mavens staging deploy finished."}' \
+            "$SLACK_WEBHOOK_URL"
+
+  production:
+    needs: staging
+    if: vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+      - name: Production deploy stays gated
+        env:
+          XCLOUD_API_TOKEN: ${{ secrets.XCLOUD_API_TOKEN }}
+          XCLOUD_PRODUCTION_SITE_UUID: ${{ secrets.XCLOUD_PRODUCTION_SITE_UUID }}
+        run: |
+          echo "Production deploy is gated until cutover."
+          echo "Set PRODUCTION_DEPLOY_ENABLED only after staging UAT and DNS approval."
+          if [ -z "$XCLOUD_PRODUCTION_SITE_UUID" ]; then
+            echo "XCLOUD_PRODUCTION_SITE_UUID is not set. Production deploy skipped."
+            exit 0
+          fi
+          XCLOUD_SITE_UUID="$XCLOUD_PRODUCTION_SITE_UUID" node scripts/xcloud-deploy.mjs
+      - name: Notify Slack
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "Slack webhook placeholder: channel is not named yet."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST -H 'Content-type: application/json' \
+            --data '{"text":"Digital Mavens production deploy finished."}' \
+            "$SLACK_WEBHOOK_URL"
+
+# Rollback: redeploy the previous xCloud Git commit. Target under 5 minutes.

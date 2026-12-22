@@ -1,0 +1,120 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OptimizedImage from '../../components/OptimizedImage.astro';
+import { BlogCarousel } from '../../components/mantine/BlogCarousel';
+import { GalleryCarousel } from '../../components/mantine/GalleryCarousel';
+import { allImages, firstImage } from '../../lib/content';
+import { toCarouselImage } from '../../lib/images';
+import { projectPath } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const projects = await getCollection(
+    'caseStudies',
+    ({ data }) => !data.draft,
+  );
+  return projects.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const image = firstImage(entry.body);
+const gallery = allImages(entry.body).filter((item) =>
+  existsSync(join(process.cwd(), 'public', item.src.replace(/^\//, ''))),
+);
+const related = (await getCollection('caseStudies', ({ data }) => !data.draft))
+  .filter((project) => project.id !== entry.id)
+  .sort(
+    (a, b) =>
+      (b.data.pubDate?.valueOf() ?? 0) - (a.data.pubDate?.valueOf() ?? 0),
+  )
+  .slice(0, 6);
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  path={projectPath(entry.id)}
+  type="article"
+  noindex={entry.data.noindex}
+  canonical={entry.data.canonical}
+  image={image}
+  preloadImage={image}
+  publishedTime={entry.data.pubDate}
+  modifiedTime={entry.data.updatedDate}
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Our Work', path: '/work/' },
+  ]}
+>
+  <section class="section-navy py-16 text-center">
+    <div class="wrap max-w-4xl">
+      <p class="eyebrow">{entry.data.client}</p>
+      <h1 class="display mt-3 text-4xl md:text-5xl">
+        {entry.data.heading ?? entry.data.title}
+      </h1>
+    </div>
+  </section>
+  {gallery.length > 0 && (
+    <section class="section-deep pt-12">
+      <div class="wrap max-w-4xl">
+        {gallery.length > 1 ? (
+          <GalleryCarousel
+            client:visible
+            images={gallery.map((item) =>
+              toCarouselImage(item.src, item.alt || entry.data.title),
+            )}
+          />
+        ) : (
+          <OptimizedImage
+            src={gallery[0].src}
+            alt={gallery[0].alt || entry.data.title}
+            class="h-auto w-full rounded-xl"
+            loading="eager"
+            fetchpriority="high"
+          />
+        )}
+      </div>
+    </section>
+  )}
+  <article class="section-deep py-12">
+    <div
+      class:list={[
+        'prose wrap max-w-4xl text-muted',
+        gallery.length > 0 ? 'hide-lead-image' : '',
+      ]}
+    >
+      <Content />
+    </div>
+  </article>
+  {related.length > 0 && (
+    <section class="section-deep pb-16">
+      <div class="wrap">
+        <h2 class="display text-4xl">Related projects</h2>
+        <div class="mt-10">
+          <BlogCarousel
+            client:visible
+            label="Related projects"
+            items={related.map((project) => {
+              const relatedImage = firstImage(project.body);
+              const heading = project.data.heading ?? project.data.title;
+              return {
+                href: projectPath(project.id),
+                heading,
+                description: project.data.description,
+                image: relatedImage
+                  ? toCarouselImage(relatedImage, heading)
+                  : undefined,
+              };
+            })}
+          />
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>

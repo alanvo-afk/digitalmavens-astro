@@ -1,0 +1,15 @@
+---
+import { ContactForm as ContactFormUi } from './mantine/ContactForm';
+
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<ContactFormUi client:load turnstileSiteKey={turnstileSiteKey} />
+
+{turnstileSiteKey && (
+  <script
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    async
+    defer
+  />
+)}

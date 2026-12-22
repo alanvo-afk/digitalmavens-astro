@@ -1,0 +1,214 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ServicePage from '../components/ServicePage.astro';
+import OptimizedImage from '../components/OptimizedImage.astro';
+import { BlogCarousel } from '../components/mantine/BlogCarousel';
+import { reservedSlugs } from '../lib/site';
+import { postPath } from '../lib/urls';
+import { firstImage, titleCase } from '../lib/content';
+import { toCarouselImage } from '../lib/images';
+import { parseServicePage, type ServiceBlock } from '../lib/service-page';
+import type { FaqItem } from '../lib/schema';
+
+export async function getStaticPaths() {
+  const [pages, posts, services] = await Promise.all([
+    getCollection(
+      'pages',
+      ({ data, id }) => !data.draft && id !== 'home' && id !== 'contact-us',
+    ),
+    getCollection('posts', ({ data }) => !data.draft),
+    getCollection('services', ({ data }) => !data.draft),
+  ]);
+
+  const entries = [
+    ...pages.map((entry) => ({ entry, kind: 'page' as const })),
+    ...posts.map((entry) => ({ entry, kind: 'post' as const })),
+    ...services.map((entry) => ({ entry, kind: 'service' as const })),
+  ];
+
+  const seen = new Set<string>();
+
+  return entries.flatMap(({ entry, kind }) => {
+    if (reservedSlugs.has(entry.id) || seen.has(entry.id)) {
+      return [];
+    }
+    seen.add(entry.id);
+    return [{ params: { slug: entry.id }, props: { entry, kind } }];
+  });
+}
+
+function blockText(block: ServiceBlock): string {
+  if (block.type === 'paragraph') return block.text;
+  if (block.type === 'list') return block.items.join(' ');
+  return block.image.alt;
+}
+
+const { entry, kind } = Astro.props;
+const { Content } = await render(entry);
+const path = postPath(entry.id);
+const heading = entry.data.heading ?? entry.data.title;
+const image = firstImage(entry.body);
+const service =
+  kind === 'service'
+    ? parseServicePage(entry.body ?? '', {
+        title: entry.data.title,
+        heading: 'heading' in entry.data ? entry.data.heading : undefined,
+      })
+    : undefined;
+const faqs: FaqItem[] =
+  service?.sections.flatMap((section) =>
+    section.type === 'faq'
+      ? section.items.map((item) => ({
+          question: item.question,
+          answer: item.blocks.map(blockText).join(' ').trim(),
+        }))
+      : [],
+  ) ?? [];
+const categories =
+  kind === 'post' && 'categories' in entry.data ? entry.data.categories : [];
+const breadcrumbs =
+  kind === 'post'
+    ? [
+        { name: 'Home', path: '/' },
+        { name: 'Blog', path: '/blog/' },
+      ]
+    : [{ name: 'Home', path: '/' }];
+
+const relatedPosts =
+  kind === 'post'
+    ? (await getCollection('posts', ({ data }) => !data.draft))
+        .filter((post) => post.id !== entry.id)
+        .sort((a, b) => {
+          const aShare = a.data.categories.some((category) =>
+            categories.includes(category),
+          )
+            ? 1
+            : 0;
+          const bShare = b.data.categories.some((category) =>
+            categories.includes(category),
+          )
+            ? 1
+            : 0;
+          if (aShare !== bShare) return bShare - aShare;
+          return (
+            (b.data.updatedDate ?? b.data.pubDate).valueOf() -
+            (a.data.updatedDate ?? a.data.pubDate).valueOf()
+          );
+        })
+        .slice(0, 6)
+    : [];
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  path={path}
+  type={kind === 'post' ? 'article' : 'website'}
+  noindex={entry.data.noindex}
+  canonical={entry.data.canonical}
+  publishedTime={'pubDate' in entry.data ? entry.data.pubDate : undefined}
+  modifiedTime={
+    'updatedDate' in entry.data ? entry.data.updatedDate : undefined
+  }
+  image={service?.image?.src ?? image}
+  preloadImage={service?.image?.src ?? (kind === 'post' ? image : undefined)}
+  breadcrumbs={breadcrumbs}
+  article={
+    kind === 'post' && 'author' in entry.data
+      ? { author: entry.data.author }
+      : undefined
+  }
+  serviceName={kind === 'service' ? entry.data.title : undefined}
+  faqs={faqs}
+>
+  {kind === 'service' ? (
+    <ServicePage
+      title={entry.data.title}
+      heading={'heading' in entry.data ? entry.data.heading : undefined}
+      body={entry.body ?? ''}
+    />
+  ) : (
+    <>
+      <section class="section-navy py-16 text-center">
+        <div class="wrap max-w-4xl">
+          {categories.length > 0 && (
+            <p class="eyebrow">
+              {categories.map((category, index) => (
+                <>
+                  {index > 0 && ', '}
+                  <a
+                    href={`/category/${category}/`}
+                    class="text-accent no-underline"
+                  >
+                    {titleCase(category)}
+                  </a>
+                </>
+              ))}
+            </p>
+          )}
+          <h1 class="display mt-3 text-4xl md:text-5xl">{heading}</h1>
+          {kind === 'post' && 'pubDate' in entry.data && (
+            <p class="mt-4 text-sm text-muted">
+              <time datetime={entry.data.pubDate.toISOString()}>
+                {entry.data.pubDate.toLocaleDateString('en-AU', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </time>
+            </p>
+          )}
+        </div>
+      </section>
+      {kind === 'post' && image && (
+        <section class="section-deep pt-12">
+          <div class="wrap max-w-4xl">
+            <OptimizedImage
+              src={image}
+              alt={heading}
+              class="h-auto w-full rounded-xl"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+        </section>
+      )}
+      <article class="section-deep py-12">
+        <div
+          class:list={[
+            'prose wrap max-w-4xl text-muted',
+            kind === 'post' && image ? 'hide-lead-image' : '',
+          ]}
+        >
+          <Content />
+        </div>
+      </article>
+      {relatedPosts.length > 0 && (
+        <section class="section-deep pb-16">
+          <div class="wrap">
+            <h2 class="display text-4xl">Related Blogs</h2>
+            <div class="mt-10">
+              <BlogCarousel
+                client:visible
+                label="Related blogs"
+                items={relatedPosts.map((post) => {
+                  const relatedImage = firstImage(post.body);
+                  const relatedHeading = post.data.heading ?? post.data.title;
+                  return {
+                    href: postPath(post.id),
+                    heading: relatedHeading,
+                    description: post.data.description,
+                    image: relatedImage
+                      ? toCarouselImage(relatedImage, relatedHeading)
+                      : undefined,
+                  };
+                })}
+              />
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  )}
+</BaseLayout>

@@ -1,0 +1,380 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OptimizedImage from '../components/OptimizedImage.astro';
+import { BlogCarousel } from '../components/mantine/BlogCarousel';
+import { CtaLink } from '../components/mantine/CtaLink';
+import { firstImage } from '../lib/content';
+import { toCarouselImage } from '../lib/images';
+import { postPath } from '../lib/urls';
+import { site } from '../lib/site';
+
+const home = await getEntry('pages', 'home');
+if (!home) {
+  throw new Error('Missing pages/home content entry.');
+}
+
+const featuredSlugs = [
+  'shopify-payments-payout-timing-in-australia',
+  'ecommerce-how-ai-is-changing-the-game',
+  'how-to-improve-site-speed-and-core-web-vitals',
+  'digital-mavens-focus-in-2025',
+  'is-your-b2b-ecommerce-ready-for-2025-heres-what-you-need-to-know',
+  'ecommerce-migration',
+];
+
+const posts = await getCollection('posts', ({ data }) => !data.draft);
+const featuredPosts = featuredSlugs
+  .map((slug) => posts.find((post) => post.id === slug))
+  .filter((post) => post !== undefined);
+
+const services = [
+  {
+    href: '/digital-strategy/',
+    title: 'Digital Strategy',
+    icon: '/wp-content/uploads/2024/11/Digital-Strategy-Icon-min.png',
+    copy: 'We offer digital strategy services to help you plan and integrate digital into your business to meet the modern market demands, customer requirements, staff expectations, and the continued pace of technology development.',
+  },
+  {
+    href: '/web-development/',
+    title: 'Web Development',
+    icon: '/wp-content/uploads/2024/11/Web-Development-Icon-min.png',
+    copy: 'Our team of experienced web designers and web developers will work with you to understand your business goals and create a custom website tailored to your needs. We are experienced in Shopify, WordPress, custom PHP builds and more.',
+  },
+  {
+    href: '/ecommerce-development/',
+    title: 'Ecommerce Solutions',
+    icon: '/wp-content/uploads/2024/11/Ecommerce-Solutions-Icon-min.png',
+    copy: 'We specialise in Ecommerce website and platform set-up, migration, development, integrations and optimisation. Our preferred ecommerce platform is Shopify and Shopify Plus for B2B and D2C stores.',
+  },
+  {
+    href: '/digital-marketing/',
+    title: 'Digital Marketing',
+    icon: '/wp-content/uploads/2024/11/Digital-Marketing-Icon-min.png',
+    copy: 'Our focus on the online customer journey means we can help you find more customers, drive qualified leads and deliver more conversions to your website. Let us help you with digital marketing strategy, SEO, email marketing, digital ads and more.',
+  },
+  {
+    href: '/ai-implementation/',
+    title: 'AI Implementation',
+    icon: '/wp-content/uploads/2024/12/AI_Icon-min.png',
+    copy: 'Our AI services include consulting, custom model implementation, AI Agent configuration, fine-tuning, and ongoing support. We tailor AI-powered solutions to solve your business challenges, helping you stay ahead of the competition.',
+  },
+];
+
+const partners = [
+  {
+    src: '/wp-content/uploads/2024/11/HP_Shopify-Logo-min.png',
+    alt: 'Shopify Partner',
+  },
+  {
+    src: '/wp-content/uploads/2024/11/HP_Wordpress-Logo-min.png',
+    alt: 'WordPress',
+  },
+  {
+    src: '/wp-content/uploads/2024/11/HP_Google-Partner-Logo-min.png',
+    alt: 'Google Partner',
+  },
+  {
+    src: '/wp-content/uploads/2024/11/HP_Meta-Logo-min.png',
+    alt: 'Meta Business Partner',
+  },
+  {
+    src: '/wp-content/uploads/2024/11/HP_Klaviyo-Logo-min.png',
+    alt: 'Klaviyo',
+  },
+  {
+    src: '/wp-content/uploads/2025/03/Gorgias-Homepage-Logo-min.png',
+    alt: 'Gorgias',
+  },
+];
+
+const heroBackground =
+  '/wp-content/uploads/2026/12/dm-christmas-banner-bg-scaled.png';
+---
+
+<BaseLayout
+  title={home.data.title}
+  description={home.data.description}
+  path="/"
+  canonical={home.data.canonical}
+  image={heroBackground}
+  preloadImage={heroBackground}
+  schemaType="WebPage"
+>
+  <section class="relative flex min-h-[742px] items-center justify-center overflow-hidden bg-[#014f7c] px-6 py-16">
+    <OptimizedImage
+      src={heroBackground}
+      alt=""
+      class="absolute inset-0 h-full w-full object-cover"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="relative z-10 mx-auto flex w-full max-w-[616px] flex-col items-center gap-6 text-center text-white">
+      <OptimizedImage
+        src="/wp-content/uploads/2026/12/dm-christmas-lockup.png"
+        alt="Merry Christmas and Happy New Year"
+        width={406}
+        height={183}
+        class="h-auto w-[min(406px,86vw)]"
+        loading="eager"
+      />
+      <p>
+        Wishing all our clients, partners and suppliers a Merry Christmas, a
+        Happy New Year and a wonderful holiday break.
+      </p>
+      <p>
+        Our office will be closed from Thursday 24 December, reopening on
+        Tuesday 5 January 2027. We look forward to working with you in the new
+        year!
+      </p>
+    </div>
+  </section>
+
+  <section class="section-deep py-16">
+    <div class="wrap text-center">
+      <OptimizedImage
+        src="/wp-content/uploads/2024/11/DM-Icon-min.png"
+        alt=""
+        width={180}
+        height={90}
+        class="mx-auto h-auto w-[min(322px,70vw)]"
+      />
+      <h1 class="display mt-8 text-4xl md:text-5xl">
+        {home.data.heading ?? 'Welcome to the Digital Mavens'}
+      </h1>
+      <div class="mx-auto mt-8 max-w-4xl space-y-5 text-left text-muted md:text-center">
+        <p>
+          Digital Mavens is an Australian digital agency specialising in
+          ecommerce, AI and digital strategy for complex organisations. We help
+          businesses navigate digital change with clarity, confidence and
+          practical execution.
+        </p>
+        <p>
+          Sydney-based and Australian-owned, we bring over 18 years of
+          experience delivering ecommerce platforms, AI-enabled solutions and
+          digital transformation programs for government agencies, global
+          enterprises, and some of Australia’s most recognised B2B and B2C
+          brands. Our work combines strategic thinking with hands-on delivery,
+          ensuring digital investments create commercial and operational value.
+        </p>
+        <p>
+          In 2026, our focus is on helping organisations strengthen their online
+          commercial performance and customer engagement. As an ecommerce
+          agency, we work across B2B and direct-to-consumer environments to
+          improve how customers discover, engage with and transact online, while
+          ensuring ecommerce and digital platforms integrate seamlessly with
+          internal systems to drive efficiency, scalability and productivity.
+        </p>
+        <p>
+          AI is fast becoming a core capability for modern businesses. Through
+          our dedicated MavensAI service, we help organisations apply artificial
+          intelligence in practical, responsible ways; by improving
+          decision-making, access to knowledge, automation, customer experience
+          and operational efficiency. Our AI work is grounded in real-world use
+          cases, aligned to business strategy, and designed for long-term
+          impact.
+        </p>
+        <p>
+          If you’re looking for a trusted digital partner to support an
+          ecommerce platform migration, AI initiative, digital strategy or web
+          development project, Digital Mavens provides experienced, pragmatic
+          advice backed by proven delivery.
+        </p>
+        <p class="font-bold text-accent">
+          <a href="/contact-us/">Contact us</a> now or
+          <a href={site.chatCtaPath}>Chat to the Chief</a> to see how we can
+          help your business today.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-deep py-16">
+    <div class="wrap text-center">
+      <p class="eyebrow">Our Services</p>
+      <h2 class="display mt-2 text-4xl">What We Offer</h2>
+      <ul class="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+        {services.map((service) => (
+          <li>
+            <a href={service.href} class="no-underline">
+              <OptimizedImage
+                src={service.icon}
+                alt=""
+                width={96}
+                height={96}
+                class="mx-auto h-[130px] w-[130px] object-contain"
+              />
+              <h3 class="mt-4 text-2xl font-black text-white">
+                {service.title}
+              </h3>
+            </a>
+            <p class="mx-auto mt-3 max-w-md text-muted">{service.copy}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-deep py-16 text-center">
+    <div class="wrap">
+      <p class="eyebrow">Our AI Site</p>
+      <h2 class="display mt-2 text-4xl">Mavens AI</h2>
+      <p class="mx-auto mt-6 max-w-3xl text-muted">
+        As AI moves from concept to core business capability, MavensAI helps
+        businesses cut through the complexity and get started on their AI
+        journey. We focus on AI education workshops, use case design, pilot
+        implementation, and industry-specific solutions that deliver measurable
+        business outcomes.
+      </p>
+      <p class="mt-8">
+        <CtaLink href={site.mavensAi}>Visit Site</CtaLink>
+      </p>
+      <OptimizedImage
+        src="/wp-content/uploads/2026/05/homepage-ai.png"
+        alt="MavensAI website preview"
+        width={1100}
+        height={700}
+        class="mx-auto mt-10 h-auto w-full max-w-4xl"
+      />
+    </div>
+  </section>
+
+  <section class="section-navy py-16">
+    <div class="wrap">
+      <p class="eyebrow">Our Martech Partners</p>
+      <h2 class="display mt-2 text-4xl">Who We Collaborate With</h2>
+      <div class="mt-6 max-w-4xl space-y-4 text-muted">
+        <p>
+          In today’s digital world, your tech stack is essential to your success
+          and ability to get things done. So choosing the right tech platforms,
+          software and applications is super important.
+        </p>
+        <p>
+          At the Digital Mavens, we are continually reviewing, testing,
+          integrating and using many different technologies.
+        </p>
+        <p>
+          Here are some of the trusted technologies we have partnered with and
+          recommend to our clients. If you need help understanding the
+          differences and choosing, please <a href="/contact-us/">contact us</a>
+          , we’d be happy to help.
+        </p>
+      </div>
+      <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {partners.map((partner) => (
+          <li class="logo-tile">
+            <OptimizedImage
+              src={partner.src}
+              alt={partner.alt}
+              width={280}
+              height={90}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-navy py-16">
+    <div class="wrap grid items-center gap-10 lg:grid-cols-2">
+      <OptimizedImage
+        src="/wp-content/uploads/2026/05/homepage-casestudy-ventora.png"
+        alt="Ventora Shopify replatforming case study"
+        width={720}
+        height={480}
+        class="h-auto w-full rounded-xl"
+      />
+      <div>
+        <p class="eyebrow">Showcase</p>
+        <h2 class="display mt-2 text-4xl">Driving Success For Our Clients</h2>
+        <h3 class="mt-6 text-2xl font-black">
+          Replatforming Three Enterprise Websites to Shopify in Under 3 Months
+        </h3>
+        <p class="mt-4 text-muted">
+          <a href="https://www.stegbar.com.au">Stegbar</a>,
+          <a href="https://www.regencyscreens.com.au">Regency Screens</a> and
+          <a href="https://www.trendwindows.com.au">Trend Windows & Doors</a>, a
+          part of the <a href="https://ventora.com.au">VENTORA Group</a>, which
+          specialise in the Australian manufacturer of windows, doors, and
+          building products, engaged Digital Mavens to replatform from their
+          legacy provider to
+          <a href="https://www.shopify.com/au">Shopify</a>.
+        </p>
+        <p class="mt-4 text-muted">
+          The project required the simultaneous migration of three complex
+          websites, each with different commercial models, under a fixed
+          deadline driven by platform contract expiry.
+        </p>
+        <p class="mt-6">
+          <CtaLink href="/work/">View More</CtaLink>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-navy py-16">
+    <div class="wrap grid items-center gap-10 lg:grid-cols-2">
+      <div>
+        <h2 class="display text-4xl">
+          Google And AI Are Prioritising High-Performing Websites
+        </h2>
+        <p class="mt-5 text-muted">
+          Core Web Vitals now play a major role in how your site ranks and
+          performs in search. If your website is slow or unstable, you're losing
+          visibility, traffic, and conversions. Check your Core Web Vitals and
+          see how we can help you improve site speed, SEO, and overall
+          performance
+        </p>
+        <p class="mt-6">
+          <CtaLink href="/wordpress-website-performance/">
+            Run A Health Check
+          </CtaLink>
+        </p>
+      </div>
+      <OptimizedImage
+        src="/wp-content/uploads/2025/03/Page-Speed-min.png"
+        alt="Website performance health check"
+        width={640}
+        height={420}
+        class="h-auto w-full"
+      />
+    </div>
+  </section>
+
+  <section class="section-deep py-16">
+    <div class="wrap">
+      <p class="eyebrow">Latest Blogs</p>
+      <h2 class="display mt-2 text-4xl">Industry Insights & Updates</h2>
+      <div class="mt-10">
+        <BlogCarousel
+          client:visible
+          items={featuredPosts.map((post) => {
+            const image = firstImage(post.body);
+            const heading = post.data.heading ?? post.data.title;
+            return {
+              href: postPath(post.id),
+              heading,
+              description: post.data.description,
+              image: image ? toCarouselImage(image, heading) : undefined,
+            };
+          })}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-deep py-16 text-center">
+    <div class="wrap">
+      <h2 class="display text-4xl">Chat to the Chief</h2>
+      <p class="mx-auto mt-4 max-w-2xl text-muted">
+        Contact our Chief Digital Expert to explore how we can help solve your
+        digital challenges.
+      </p>
+      <p class="mt-8">
+        <CtaLink href="/contact-us/" variant="outline">
+          Contact Us
+        </CtaLink>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

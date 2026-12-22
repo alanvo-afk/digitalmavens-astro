@@ -1,0 +1,14 @@
+---
+description: Accessibility rules for Digital Mavens templates
+globs: src/**/*.{astro,tsx,ts,css}
+alwaysApply: false
+---
+
+# Accessibility
+
+- Target WCAG 2.2 AA
+- Every form field needs a visible label
+- Images need alt text and dimensions
+- Keyboard users must reach header, form, and consent controls
+- Do not rely on colour alone
+- Status messages use `role="status"` or equivalent

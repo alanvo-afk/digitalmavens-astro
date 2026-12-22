@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { UiKitDemo } from '../components/mantine/UiKitDemo';
+---
+
+<BaseLayout
+  title="UI kit"
+  description="Reusable Digital Mavens interface components built with Mantine."
+  path="/ui/"
+  noindex={true}
+>
+  <section class="section-navy py-16">
+    <div class="wrap">
+      <p class="eyebrow">Reference</p>
+      <h1 class="display mt-3 text-4xl md:text-5xl">Mantine UI kit</h1>
+      <p class="mt-4 max-w-3xl text-muted">
+        These reusable components are the source of truth for later page work.
+        Jump to a section, then reuse the matching component rather than adding
+        one-off markup.
+      </p>
+      <ul class="mt-6 flex flex-wrap gap-3 text-sm">
+        <li>
+          <a href="#catalogue">Reusable components</a>
+        </li>
+        <li>
+          <a href="#buttons">Buttons</a>
+        </li>
+        <li>
+          <a href="#inputs">Inputs</a>
+        </li>
+        <li>
+          <a href="#chips">Filter chips</a>
+        </li>
+        <li>
+          <a href="#carousels">Carousels</a>
+        </li>
+        <li>
+          <a href="#cards">Cards</a>
+        </li>
+        <li>
+          <a href="#tabs">Tabs</a>
+        </li>
+        <li>
+          <a href="#faq">FAQ accordion</a>
+        </li>
+        <li>
+          <a href="#form">Contact form</a>
+        </li>
+        <li>
+          <a href="#feedback">Feedback</a>
+        </li>
+        <li>
+          <a href="#chrome">Site chrome</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+  <section class="section-deep py-12">
+    <div class="wrap">
+      <UiKitDemo client:load />
+    </div>
+  </section>
+</BaseLayout>

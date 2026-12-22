@@ -1,0 +1,71 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+import { BlogFilters } from '../../components/mantine/BlogFilters';
+import { titleCase } from '../../lib/content';
+import { withTrailingSlash } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const categories = new Set(posts.flatMap((post) => post.data.categories));
+
+  return [...categories].map((category) => ({
+    params: { slug: category },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const page = await getEntry('pages', 'blog');
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) =>
+    (b.data.updatedDate ?? b.data.pubDate).valueOf() -
+    (a.data.updatedDate ?? a.data.pubDate).valueOf(),
+);
+const categories = [
+  ...new Set(posts.flatMap((post) => post.data.categories)),
+].sort();
+---
+
+<BaseLayout
+  title={`${titleCase(category)} articles`}
+  description={`Digital Mavens articles filed under ${titleCase(category)}.`}
+  path={withTrailingSlash(`/category/${category}`)}
+  schemaType="CollectionPage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog/' },
+    {
+      name: titleCase(category),
+      path: withTrailingSlash(`/category/${category}`),
+    },
+  ]}
+>
+  <section class="section-navy py-16 text-center">
+    <div class="wrap">
+      <p class="eyebrow">Blogs</p>
+      <h1 class="display mt-3 text-4xl md:text-5xl">{titleCase(category)}</h1>
+      <p class="mx-auto mt-4 max-w-3xl text-muted">
+        {page?.data.description ??
+          'Insights, trends, and tips on ecommerce, digital marketing, and customer experience.'}
+      </p>
+    </div>
+  </section>
+  <section class="section-deep py-12">
+    <div class="wrap">
+      <BlogFilters
+        client:load
+        initialValue={category}
+        filters={[
+          { value: 'all', label: 'All' },
+          ...categories.map((item) => ({
+            value: item,
+            label: titleCase(item),
+          })),
+        ]}
+      />
+      <ArticleGrid posts={posts} activeCategory={category} />
+    </div>
+  </section>
+</BaseLayout>

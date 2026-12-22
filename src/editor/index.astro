@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { EditorChat } from '../components/mantine/EditorChat';
+---
+
+<BaseLayout
+  title="Editor chat"
+  description="Authenticated staging chat for proposing Digital Mavens content changes."
+  path="/editor/"
+  noindex={true}
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Editor chat', path: '/editor/' },
+  ]}
+>
+  <section class="section-navy py-16">
+    <div class="wrap max-w-3xl">
+      <EditorChat client:load />
+    </div>
+  </section>
+</BaseLayout>

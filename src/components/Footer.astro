@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import { SiteFooter } from './mantine/SiteFooter';
+import { postPath } from '../lib/urls';
+import { site } from '../lib/site';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3)
+  .map((post) => ({
+    href: postPath(post.id),
+    title: post.data.heading ?? post.data.title,
+  }));
+---
+
+<SiteFooter
+  address={site.address}
+  email={site.publicEmail}
+  hours={site.hours}
+  companyLine={site.companyLine}
+  posts={posts}
+  year={new Date().getFullYear()}
+/>

@@ -1,0 +1,5 @@
+# Copy to .dev.vars for Cloudflare local secrets. Never commit real values.
+TURNSTILE_SECRET_KEY=
+HUBSPOT_ACCESS_TOKEN=
+PAGESPEED_API_KEY=
+SLACK_WEBHOOK_URL=

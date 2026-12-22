@@ -1,0 +1,61 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleGrid from '../../components/ArticleGrid.astro';
+import { BlogFilters } from '../../components/mantine/BlogFilters';
+import { titleCase } from '../../lib/content';
+
+const page = await getEntry('pages', 'blog');
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) =>
+    (b.data.updatedDate ?? b.data.pubDate).valueOf() -
+    (a.data.updatedDate ?? a.data.pubDate).valueOf(),
+);
+const categories = [
+  ...new Set(posts.flatMap((post) => post.data.categories)),
+].sort();
+---
+
+<BaseLayout
+  title={page?.data.title ?? 'Blog'}
+  description={
+    page?.data.description ??
+    'Articles on ecommerce, Shopify, digital marketing, and web development from Digital Mavens.'
+  }
+  path="/blog/"
+  canonical={page?.data.canonical}
+  schemaType="CollectionPage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog/' },
+  ]}
+>
+  <section class="section-navy py-16 text-center">
+    <div class="wrap">
+      <p class="eyebrow">Blogs</p>
+      <h1 class="display mt-3 text-4xl md:text-5xl">
+        Digital Mavens Knowledge Hub
+      </h1>
+      <p class="mx-auto mt-4 max-w-3xl text-muted">
+        Welcome to the Digital Mavens Blog — your go-to for insights, trends,
+        and tips on ecommerce, digital marketing, and customer experience.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-deep py-12">
+    <div class="wrap">
+      <BlogFilters
+        client:load
+        filters={[
+          { value: 'all', label: 'All' },
+          ...categories.map((category) => ({
+            value: category,
+            label: titleCase(category),
+          })),
+        ]}
+      />
+      <ArticleGrid posts={posts} />
+    </div>
+  </section>
+</BaseLayout>

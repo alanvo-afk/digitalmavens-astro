@@ -1,0 +1,12 @@
+---
+description: Tailwind tokens and styling constraints
+globs: src/**/*.{astro,css,tsx}
+alwaysApply: false
+---
+
+# Styling
+
+- Use Tailwind tokens from `src/styles/global.css`
+- Do not introduce one-off hex colours when a token exists
+- Keep the design refresh modern, using the current Figma file as reference only
+- Avoid layout shift: set image width and height

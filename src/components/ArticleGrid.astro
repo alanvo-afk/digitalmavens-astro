@@ -1,0 +1,62 @@
+---
+import OptimizedImage from './OptimizedImage.astro';
+import { firstImage, titleCase } from '../lib/content';
+import { postPath } from '../lib/urls';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+  activeCategory?: string;
+}
+
+const { posts, activeCategory } = Astro.props;
+---
+
+<ul class="mt-10 grid gap-8 md:grid-cols-2" id="blog-grid">
+  {posts.map((post) => {
+    const image = firstImage(post.body);
+    return (
+      <li
+        data-categories={post.data.categories.join(' ')}
+        hidden={
+          Boolean(activeCategory) &&
+          !post.data.categories.includes(activeCategory ?? '')
+        }
+      >
+        <a href={postPath(post.id)} class="card-media no-underline">
+          {image ? (
+            <OptimizedImage
+              src={image}
+              alt={post.data.heading ?? post.data.title}
+              width={720}
+              height={400}
+            />
+          ) : (
+            <div class="grid h-56 place-items-center bg-brand text-white">
+              Digital Mavens
+            </div>
+          )}
+        </a>
+        <p class="mt-4 text-sm text-accent">
+          {post.data.categories.map((category, index) => (
+            <>
+              {index > 0 && ', '}
+              <a
+                href={`/category/${category}/`}
+                class="text-accent no-underline"
+              >
+                {titleCase(category)}
+              </a>
+            </>
+          ))}
+        </p>
+        <h2 class="mt-2 text-2xl font-black">
+          <a href={postPath(post.id)} class="text-white no-underline">
+            {post.data.heading ?? post.data.title}
+          </a>
+        </h2>
+        <p class="mt-3 text-muted">{post.data.description}</p>
+      </li>
+    );
+  })}
+</ul>

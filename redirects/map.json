@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    { "from": "/test/", "to": "/", "status": 301 },
+    { "from": "/sample-page/", "to": "/", "status": 301 },
+    { "from": "/service-page/", "to": "/", "status": 301 },
+    { "from": "/tags/", "to": "/blog/", "status": 301 },
+    { "from": "/feed/", "to": "/rss.xml", "status": 301 },
+    { "from": "/privacy-policy/", "to": "/legal/", "status": 301 }
+  ]
+}

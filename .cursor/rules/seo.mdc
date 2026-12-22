@@ -1,0 +1,14 @@
+---
+description: SEO, canonicals, sitemap, and URL preservation
+globs: src/pages/**/*,src/components/Seo.astro,redirects/**/*,public/_redirects
+alwaysApply: false
+---
+
+# SEO
+
+- Trailing slashes are required
+- Canonicals must use the production host and trailing slash
+- `og:locale` is `en_AU`
+- Keep `/improve-google-analytics-setup/` and `/toys-r-us-purely-online-retailer/`
+- Redirect map changes need tests in `tests/redirects.test.ts`
+- Do not add unexpected `noindex` on public pages

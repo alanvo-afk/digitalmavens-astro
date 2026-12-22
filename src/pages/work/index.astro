@@ -1,0 +1,95 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OptimizedImage from '../../components/OptimizedImage.astro';
+import { LogoCarousel } from '../../components/mantine/LogoCarousel';
+import { firstImage } from '../../lib/content';
+import { toCarouselImage } from '../../lib/images';
+import { projectPath } from '../../lib/urls';
+
+const page = await getEntry('pages', 'work');
+const projects = (
+  await getCollection('caseStudies', ({ data }) => !data.draft)
+).sort(
+  (a, b) => (b.data.pubDate?.valueOf() ?? 0) - (a.data.pubDate?.valueOf() ?? 0),
+);
+
+const logos = [...(page?.body ?? '').matchAll(/!\[([^\]]*)]\(([^)]+)\)/g)].map(
+  (match) => ({ alt: match[1], src: match[2] }),
+);
+---
+
+<BaseLayout
+  title={page?.data.title ?? 'Work'}
+  description={
+    page?.data.description ??
+    'Selected Digital Mavens case studies across Shopify, ecommerce, and digital platforms.'
+  }
+  path="/work/"
+  canonical={page?.data.canonical}
+  schemaType="CollectionPage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Our Work', path: '/work/' },
+  ]}
+>
+  <section class="section-navy py-16 text-center">
+    <div class="wrap">
+      <p class="eyebrow">Our Work</p>
+      <h1 class="display mt-3 text-4xl md:text-5xl">
+        Driving Success for Our Clients
+      </h1>
+      <p class="mx-auto mt-4 max-w-3xl text-muted">
+        Over the last 18 years, we’ve brought countless marketing campaigns and
+        digital solutions to life. Large or small. Big budget or tiny. We’re
+        proud to have played a role in the success of our clientele. Take a look
+        at some of our favourites below.
+      </p>
+      <div class="mt-10">
+        <LogoCarousel
+          client:visible
+          label="Client logos"
+          logos={logos.map((logo) => toCarouselImage(logo.src, logo.alt))}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-deep py-12">
+    <div class="wrap">
+      <ul class="grid gap-8 md:grid-cols-2">
+        {projects.map((project) => {
+          const image = firstImage(project.body);
+          return (
+            <li>
+              <a href={projectPath(project.id)} class="card-media no-underline">
+                {image ? (
+                  <OptimizedImage
+                    src={image}
+                    alt={project.data.heading ?? project.data.title}
+                    width={720}
+                    height={400}
+                  />
+                ) : (
+                  <div class="grid h-56 place-items-center bg-brand">
+                    {project.data.client}
+                  </div>
+                )}
+              </a>
+              <p class="mt-4 text-sm text-accent">{project.data.client}</p>
+              <h2 class="mt-2 text-2xl font-black">
+                <a
+                  href={projectPath(project.id)}
+                  class="text-white no-underline"
+                >
+                  {project.data.heading ?? project.data.title}
+                </a>
+              </h2>
+              <p class="mt-3 text-muted">{project.data.description}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

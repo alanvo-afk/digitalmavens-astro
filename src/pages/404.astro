@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CtaLink } from '../components/mantine/CtaLink';
+---
+
+<BaseLayout
+  title="Page not found"
+  description="The page you requested could not be found."
+  path="/404/"
+  noindex={true}
+  breadcrumbs={[{ name: 'Home', path: '/' }]}
+>
+  <section class="section-navy py-20 text-center">
+    <div class="wrap">
+      <p class="eyebrow">404</p>
+      <h1 class="display mt-3 text-4xl md:text-5xl">Page not found</h1>
+      <p class="mx-auto mt-4 max-w-2xl text-muted">
+        The page may have moved. Try the homepage or browse the latest articles.
+      </p>
+      <p class="mt-8 flex flex-wrap justify-center gap-4">
+        <CtaLink href="/">Homepage</CtaLink>
+        <CtaLink href="/blog/" variant="outline">
+          Blog
+        </CtaLink>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
