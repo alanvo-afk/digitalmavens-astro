@@ -70,7 +70,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-jsx-a11y-x": "^0.2.1",
-    "html-validate": "^11.29.0",
+    "html-validate": "^11.30.0",
     "husky": "^9.1.7",
     "linkinator": "^8.1.0",
     "lint-staged": "^17.7.0",
