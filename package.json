@@ -73,7 +73,7 @@
     "html-validate": "^11.29.0",
     "husky": "^9.1.7",
     "linkinator": "^8.1.0",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "postcss": "^8.5.35",
     "postcss-preset-mantine": "^1.18.0",
     "postcss-simple-vars": "^7.0.1",
